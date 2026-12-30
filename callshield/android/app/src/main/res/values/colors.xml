@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cs_bg">#F4F6FA</color>
+    <color name="cs_brand">#0F3D8E</color>
+    <color name="cs_brand_light">#1D4ED8</color>
+    <color name="cs_safe">#059669</color>
+    <color name="cs_caution">#D97706</color>
+    <color name="cs_high">#EA580C</color>
+    <color name="cs_critical">#DC2626</color>
+    <color name="cs_ink">#0F172A</color>
+    <color name="cs_muted">#475569</color>
+    <color name="cs_border">#E2E8F0</color>
+</resources>

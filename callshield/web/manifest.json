@@ -1,0 +1,9 @@
+{
+  "name": "CallShield – Digital Arrest Scam Safety Assistant",
+  "short_name": "CallShield",
+  "description": "AI-powered in-call floating safety assistant to detect digital arrest scams, deliver calm guidance, and discreetly alert trusted family members.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fa",
+  "theme_color": "#0f3d8e"
+}

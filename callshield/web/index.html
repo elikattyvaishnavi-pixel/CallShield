@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CallShield — Digital Arrest Scam Safety Assistant</title>
+  <meta name="description" content="AI-powered floating safety assistant during phone calls. Detect digital arrest scams, get calm legal guidance, and silently alert trusted family members." />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5 4.5 5.6v5.8c0 5.1 3.2 8.7 7.5 10.1 4.3-1.4 7.5-5 7.5-10.1V5.6L12 2.5z"/>
+            <path d="M9.2 12.2l1.9 1.9 3.8-4.1"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">CallShield</h1>
+          <p class="brand-sub">Digital Arrest Scam Safety Assistant</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="CallShield sections">
+        <button class="nav-tab is-active" data-tab="live" role="tab" aria-selected="true">Live Shield</button>
+        <button class="nav-tab" data-tab="family" role="tab" aria-selected="false">
+          Family Guardian <span class="tab-badge" id="familyBadge" hidden>0</span>
+        </button>
+        <button class="nav-tab" data-tab="vault" role="tab" aria-selected="false">Incident Vault</button>
+        <button class="nav-tab" data-tab="contacts" role="tab" aria-selected="false">Contacts</button>
+        <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false">Legal &amp; Research</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <label class="lang-picker" aria-label="Guidance language">
+          <select id="langSelect">
+            <option value="en">English</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+        </label>
+        <a class="helpline-pill" href="tel:1930" title="India National Cyber Crime Helpline">
+          <span class="dot-live" aria-hidden="true"></span>
+          <span>1930 Helpline</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Status Ribbon -->
+    <div class="privacy-ribbon">
+      <span>
+        <strong id="engineStatusLabel">On-Device Hybrid AI</strong> · Sensitive IDs (OTP, Aadhaar, PAN, UPI) redacted automatically ·
+        <span id="sseStatus" class="sse-pill">Connecting live feed…</span>
+      </span>
+      <span class="quick-stat-row">
+        <span>Calls checked: <strong id="statCalls">0</strong></span>
+        <span>High-risk flagged: <strong id="statHighRisk">0</strong></span>
+        <span>Family alerts: <strong id="statAlerts">0</strong></span>
+      </span>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- ==================== TAB 1: LIVE CALL SHIELD ==================== -->
+      <section id="tab-live" class="tab-panel is-active" role="tabpanel">
+        <div class="live-grid">
+          <!-- Left Rail: Scenarios & Call Controls -->
+          <aside class="panel rail-panel">
+        <div class="panel-head">
+          <h2>Active Call Simulator</h2>
+          <span class="badge badge-indigo">Try live</span>
+        </div>
+            <p class="muted small">
+              Launch a realistic call below — or type any line a caller says. Drag the <strong>floating CallShield icon</strong> over the call and tap it anytime <strong>without ending the call</strong>.
+            </p>
+
+            <div class="scenario-list" id="scenarioList" aria-label="Call scenarios"></div>
+
+            <div class="divider"></div>
+
+            <div class="control-block">
+              <div class="control-row">
+                <label for="discreetToggle" class="control-label">
+                  <span>Discreet Silent Mode</span>
+                  <small>Hides loud warnings when scammer forces camera-on</small>
+                </label>
+                <input type="checkbox" id="discreetToggle" class="switch" checked />
+              </div>
+
+              <div class="control-row">
+                <label for="spoofMetaToggle" class="control-label">
+                  <span>Flagged VoIP / Spoof ID</span>
+                  <small>Simulates DoT telecom spoof signal</small>
+                </label>
+                <input type="checkbox" id="spoofMetaToggle" class="switch" />
+              </div>
+
+              <div class="control-row">
+                <label for="videoMetaToggle" class="control-label">
+                  <span>Video Call Escalation</span>
+                  <small>WhatsApp / Skype video interrogation</small>
+                </label>
+                <input type="checkbox" id="videoMetaToggle" class="switch" />
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="playback-controls">
+              <button class="btn btn-primary w-full" id="playScenarioBtn">Start Auto-Playback</button>
+              <button class="btn btn-secondary w-full" id="nextTurnBtn" disabled>Play Next Caller Line</button>
+              <button class="btn btn-ghost w-full" id="simulateBankBtn">Simulate Opening UPI / Bank App</button>
+            </div>
+          </aside>
+
+          <!-- Center Stage: Authentic Smartphone Viewport + Floating Overlay -->
+          <div class="phone-stage">
+            <div class="phone-bezel" id="phoneViewport" aria-label="Simulated active phone call with floating CallShield icon">
+              <div class="phone-status-bar">
+                <span id="phoneClock">09:41</span>
+                <span class="phone-notch" aria-hidden="true"></span>
+                <span>5G · 92%</span>
+              </div>
+
+              <!-- Active Call Screen -->
+              <div class="phone-call-screen" id="phoneCallScreen">
+                <div class="call-top-chip" id="callChannelChip">Standby · Select a call scenario</div>
+
+                <div class="caller-avatar" id="callerAvatar" aria-hidden="true">CS</div>
+                <h3 class="caller-name" id="callerName">Ready to Protect</h3>
+                <p class="caller-number" id="callerNumber">Choose a scenario or start a custom call</p>
+                <div class="call-timer" id="callTimer">00:00</div>
+
+                <!-- Ambient Tier-1 Strip -->
+                <div class="ambient-strip" id="ambientStrip" data-level="safe" aria-live="polite">
+                  <span class="ambient-dot"></span>
+                  <span id="ambientStripText">CallShield floating icon is standing by</span>
+                </div>
+
+                <!-- Subtle Audio Waveform -->
+                <div class="waveform" id="callWaveform" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+
+                <!-- Live Transcript Feed -->
+                <div class="transcript-box" id="transcriptBox" aria-live="polite">
+                  <div class="transcript-empty">
+                    Caller dialogue &amp; your reported phrases appear here. Sensitive IDs like Aadhaar, PAN, OTP, and UPI IDs are redacted automatically.
+                  </div>
+                </div>
+
+                <!-- Bottom Dialer Controls (Never obstructed by floating icon) -->
+                <div class="call-actions">
+                  <button class="dial-btn" id="btnMuteCall" title="Mute (demo)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                    <span>Mute</span>
+                  </button>
+                  <button class="dial-btn" id="btnOpenBankInline" title="Switch app to Banking/UPI while staying on call">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    <span>UPI App</span>
+                  </button>
+                  <button class="dial-btn dial-btn-shield" id="btnTapShieldHint" title="Open CallShield without ending call">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2.5 4.5 5.6v5.8c0 5.1 3.2 8.7 7.5 10.1 4.3-1.4 7.5-5 7.5-10.1V5.6L12 2.5z"/></svg>
+                    <span>Shield</span>
+                  </button>
+                  <button class="dial-btn dial-btn-end" id="btnEndCall" title="End call">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg>
+                    <span>End</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Simulated UPI / Banking App Overlay (Triggers Good-Friction Shield!) -->
+              <div class="bank-sim-overlay" id="bankSimOverlay" hidden>
+                <div class="bank-sim-header">
+                  <span>UPI / Bank App (Call Still Active)</span>
+                  <button class="btn-icon-sm" id="closeBankOverlayBtn" aria-label="Close UPI app">✕</button>
+                </div>
+                <div class="bank-sim-body" id="bankSimBody">
+                  <div class="bank-mock-card">
+                    <div class="muted small">Transfer to Recipient</div>
+                    <div class="bank-amount">₹ 4,50,000</div>
+                    <div class="muted small">Account: “RBI Safe Verification Escrow”</div>
+                  </div>
+                  <div class="friction-box" id="frictionBox">
+                    <div class="friction-badge">⏸ Protective Pause Active</div>
+                    <h4>Wait Before You Send Money</h4>
+                    <p id="frictionReason">
+                      You are opening a payment app during an active high-risk call. Genuine Police, CBI, ED, RBI, and Courts NEVER ask for money transfers.
+                    </p>
+                    <div class="friction-bar"><div class="friction-fill" id="frictionFill"></div></div>
+                    <p class="small muted" id="frictionCountdown">Pause remaining: 10s</p>
+                    <div class="friction-actions">
+                      <button class="btn btn-danger w-full" id="frictionAlertFamilyBtn">Alert Family &amp; Cancel Transfer</button>
+                      <a class="btn btn-secondary w-full" href="tel:1930">Call 1930 Helpline</a>
+                      <button class="btn btn-ghost w-full" id="frictionContinueBtn" disabled>Wait to continue…</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Discreet Stealth Toast (when scammer forces camera-on) -->
+              <div class="discreet-toast" id="discreetToast" hidden role="status" aria-live="polite"></div>
+
+              <!-- SIGNATURE FEATURE: Draggable Floating CallShield Icon -->
+              <button
+                type="button"
+                class="floating-shield"
+                id="floatingShield"
+                data-level="safe"
+                aria-label="CallShield floating safety icon. Drag to move, tap to report without ending the call."
+                aria-expanded="false"
+                title="Drag to move · Tap to open CallShield · Triple-tap for silent family alert"
+              >
+                <span class="shield-pulse" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2.5 4.5 5.6v5.8c0 5.1 3.2 8.7 7.5 10.1 4.3-1.4 7.5-5 7.5-10.1V5.6L12 2.5z"/>
+                  <path d="M9.2 12.2l1.9 1.9 3.8-4.1"/>
+                </svg>
+                <span class="shield-score-pill" id="floatingScorePill">0</span>
+              </button>
+
+              <!-- Non-Blocking Floating Overlay Sheet (Opens WITHOUT ending the call) -->
+              <div class="overlay-sheet" id="overlaySheet" hidden role="dialog" aria-modal="false" aria-label="CallShield In-Call Assistant">
+                <div class="sheet-handle" aria-hidden="true"></div>
+                <div class="sheet-header">
+                  <div>
+                    <div class="sheet-eyebrow">Active Call Kept Alive · Non-Blocking Shield</div>
+                    <h4 id="sheetHeadline">No Active Scam Pattern</h4>
+                  </div>
+                  <button class="btn-icon-sm" id="closeSheetBtn" aria-label="Minimize CallShield">✕</button>
+                </div>
+
+                <!-- Risk Summary Pill -->
+                <div class="sheet-risk-banner" id="sheetRiskBanner" data-level="safe">
+                  <div>
+                    <span class="risk-num" id="sheetRiskScore">0</span><span class="risk-denom">/100</span>
+                    <span class="risk-tier-text" id="sheetRiskTier">SAFE</span>
+                  </div>
+                  <button class="btn-mini" id="speakGuidanceBtn" title="Read guidance aloud">🔊 Read</button>
+                </div>
+
+                <!-- Quick One-Tap Report Chips -->
+                <div class="sheet-section">
+                  <div class="sheet-label">Tap what the caller is doing (instant report):</div>
+                  <div class="chip-grid" id="quickChipGrid"></div>
+                </div>
+
+                <!-- Custom Text / Voice Report -->
+                <form class="report-form" id="reportForm">
+                  <div class="report-input-wrap">
+                    <textarea
+                      id="reportInput"
+                      rows="2"
+                      placeholder="Type or paste what the caller said (e.g., 'transfer to RBI safe account', 'don't tell family')…"
+                    ></textarea>
+                    <button type="button" class="btn-mic" id="voiceMicBtn" title="Voice input (explicit tap only)" aria-label="Speak phrase">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                    </button>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-full" id="analyzeSubmitBtn">Check Risk Instantly</button>
+                </form>
+
+                <!-- Instant Guidance Preview -->
+                <div class="sheet-guidance" id="sheetGuidanceBox">
+                  <p id="sheetSummary" class="small"></p>
+                  <ul id="sheetRecs" class="mini-rec-list"></ul>
+                </div>
+
+                <!-- One-Tap Family Alert & Safe Exit -->
+                <div class="sheet-cta-row">
+                  <button type="button" class="btn btn-danger flex-1" id="sheetAlertFamilyBtn">
+                    Silent Family Alert
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="sheetAlertAllBtn" title="Alert all trusted contacts">
+                    Alert All
+                  </button>
+                </div>
+                <div class="sheet-footer-note">
+                  <span>Primary contact: <strong id="sheetPrimaryContact">—</strong></span>
+                  <a href="tel:1930">Dial 1930</a>
+                </div>
+              </div>
+            </div>
+            <p class="phone-caption">
+              Drag the shield anywhere · Click to open overlay · Triple-tap shield for discreet instant ping
+            </p>
+          </div>
+
+          <!-- Right Rail: Live AI Assessment & Kill-Chain Breakdown -->
+          <aside class="panel intel-panel" aria-live="polite">
+            <div class="panel-head">
+              <h2>Real-Time AI Guidance</h2>
+              <span class="badge" id="intelTierBadge" data-level="safe">Ambient</span>
+            </div>
+
+            <!-- Risk Gauge -->
+            <div class="risk-gauge-card" id="riskGaugeCard" data-level="safe">
+              <div class="gauge-top">
+                <div>
+                  <div class="gauge-score"><span id="intelScore">0</span><small>/100</small></div>
+                  <div class="gauge-label" id="intelHeadline">No Active Scam Pattern Detected</div>
+                </div>
+                <div class="gauge-meta">
+                  <span>ML Prob: <strong id="intelMlProb">0%</strong></span>
+                  <span>Confidence: <strong id="intelConf">—</strong></span>
+                </div>
+              </div>
+              <div class="risk-meter-track">
+                <div class="risk-meter-fill" id="riskMeterFill" style="width: 0%"></div>
+              </div>
+              <p class="gauge-summary" id="intelSummary">
+                Start a scenario or tap the floating CallShield icon over the call to analyze suspicious words in real time.
+              </p>
+            </div>
+
+            <!-- Kill-Chain Phase Tracker -->
+            <div class="intel-section">
+              <h3 class="section-mini-title">Digital Arrest Kill-Chain Progress</h3>
+              <div class="phase-pills" id="phasePills">
+                <span class="phase-pill" data-phase="authority">1. Fake Authority</span>
+                <span class="phase-pill" data-phase="threat">2. Fear / Arrest</span>
+                <span class="phase-pill" data-phase="isolation">3. Isolation</span>
+                <span class="phase-pill" data-phase="pressure">4. Urgency</span>
+                <span class="phase-pill" data-phase="extortion">5. Money / OTP</span>
+              </div>
+            </div>
+
+            <!-- Detected Tactics & Red Flags -->
+            <div class="intel-section">
+              <h3 class="section-mini-title">Why This Score?</h3>
+              <div id="signalsContainer" class="signals-list">
+                <div class="muted small">No red-flag patterns detected yet.</div>
+              </div>
+            </div>
+
+            <!-- Say-This Safe Exit Script -->
+            <div class="intel-section script-card">
+              <div class="script-head">
+                <h3 class="section-mini-title">Calm Exit Script</h3>
+                <button class="btn-mini" id="copyScriptBtn">Copy</button>
+              </div>
+              <p id="exitScriptText" class="script-quote">“No action needed right now.”</p>
+            </div>
+
+            <!-- Matched Myth vs Legal Fact -->
+            <div class="intel-section" id="intelFactsWrap" hidden>
+              <h3 class="section-mini-title">Instant Legal Reality Check</h3>
+              <div id="intelFactsList" class="mini-facts"></div>
+            </div>
+
+            <!-- Family Alert Trigger Box -->
+            <div class="intel-section alert-box">
+              <div class="alert-box-head">
+                <div>
+                  <strong>Need a Second Set of Eyes?</strong>
+                  <div class="muted small">Break isolation silently without hanging up.</div>
+                </div>
+              </div>
+              <input type="text" id="familyNoteInput" class="text-input" placeholder="Optional note for family (e.g. 'claiming CBI parcel')" />
+              <div class="row-gap">
+                <button class="btn btn-danger flex-1" id="panelAlertFamilyBtn">Send Silent Alert</button>
+                <button class="btn btn-secondary" id="exportCurrentEvidenceBtn" disabled>Evidence JSON</button>
+              </div>
+              <div id="piiRedactedNotice" class="pii-note" hidden></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: FAMILY GUARDIAN VIEW ==================== -->
+      <section id="tab-family" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-intro">
+          <div>
+            <h2>Family Guardian Live Inbox</h2>
+            <p class="muted">
+              This is what your trusted family member sees in real time (powered by live Server-Sent Events) when you tap <strong>Silent Family Alert</strong> from the floating icon.
+            </p>
+          </div>
+          <div class="row-gap">
+            <a class="btn btn-danger" href="tel:1930">Dial 1930 (Golden Hour)</a>
+          </div>
+        </div>
+
+        <div class="guardian-guide-card">
+          <h3>How Trusted Family Members Should Respond</h3>
+          <div class="guide-steps">
+            <div><strong>1. Call on a separate line</strong> — Phone another device, landline, or go check in person immediately.</div>
+            <div><strong>2. Stay calm &amp; reassure</strong> — Tell them firmly: “You are NOT in trouble. Digital Arrest does not exist.”</div>
+            <div><strong>3. Pause transfers</strong> — Help hang up before any RTGS, UPI, FD break, or OTP is shared.</div>
+            <div><strong>4. Freeze &amp; report</strong> — If any money moved, dial <strong>1930</strong> &amp; file at <strong>cybercrime.gov.in</strong> right away.</div>
+          </div>
+        </div>
+
+        <div id="alertsList" class="alerts-grid">
+          <div class="empty-state">No family alerts sent yet. Trigger a silent alert from Live Call Shield to see instant delivery here.</div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: INCIDENT VAULT ==================== -->
+      <section id="tab-vault" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-intro">
+          <div>
+            <h2>Incident Vault &amp; Evidence Export</h2>
+            <p class="muted">
+              Redacted call records ready for <strong>1930</strong> / <strong>cybercrime.gov.in (e-Zero FIR)</strong> / <strong>Sanchar Saathi Chakshu</strong>. Mark false positives to gently calibrate alerts.
+            </p>
+          </div>
+          <div class="golden-hour-card">
+            <div class="muted small">Golden Hour Recovery Timer</div>
+            <div class="gh-row">
+              <strong id="goldenHourDisplay">60:00</strong>
+              <button class="btn-mini" id="toggleGoldenHourBtn">Start</button>
+              <button class="btn-mini" id="resetGoldenHourBtn">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sessionsList" class="sessions-table-wrap">
+          <div class="empty-state">No recorded call sessions yet.</div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: CONTACTS & SETTINGS ==================== -->
+      <section id="tab-contacts" class="tab-panel" role="tabpanel" hidden>
+        <div class="two-col-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Trusted Family Contacts</h2>
+              <span class="badge badge-emerald">Isolation Shield</span>
+            </div>
+            <p class="muted small">Add family members, caregivers, or close friends who receive discreet safety pings during risky calls.</p>
+
+            <div id="contactsList" class="contacts-list"></div>
+
+            <div class="divider"></div>
+            <h3 class="section-mini-title">Add Trusted Contact</h3>
+            <form id="addContactForm" class="stack-form">
+              <div class="form-row-2">
+                <input type="text" id="contactName" class="text-input" placeholder="Full name" required />
+                <input type="text" id="contactRelation" class="text-input" placeholder="Relation (e.g. Daughter)" required />
+              </div>
+              <div class="form-row-2">
+                <input type="text" id="contactPhone" class="text-input" placeholder="Phone (+91-...)" required />
+                <select id="contactChannel" class="text-input">
+                  <option value="sms_whatsapp">SMS + WhatsApp</option>
+                  <option value="call_sms">Call + SMS</option>
+                  <option value="email">Email Backup</option>
+                </select>
+              </div>
+              <div class="form-row-2">
+                <label class="inline-field">
+                  <span class="small muted">Alert threshold:</span>
+                  <input type="number" id="contactThreshold" class="text-input num-input" min="20" max="95" value="55" />
+                </label>
+                <label class="inline-field">
+                  <input type="checkbox" id="contactPrimary" />
+                  <span class="small">Set as primary contact</span>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Trusted Contact</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Privacy, AI &amp; Platform Controls</h2>
+              <span class="badge badge-indigo">Android 14/15 Ready</span>
+            </div>
+
+            <div class="control-block">
+              <div class="control-row">
+                <label for="settingAudioCue" class="control-label">
+                  <span>Subtle Audio Chime on Escalation</span>
+                  <small>Gentle multi-modal alert to break cognitive tunnel-vision</small>
+                </label>
+                <input type="checkbox" id="settingAudioCue" class="switch" checked />
+              </div>
+              <div class="control-row">
+                <label for="settingOnDevice" class="control-label">
+                  <span>Strict On-Device Only Mode</span>
+                  <small>Keeps all transcript checks local with zero external API calls</small>
+                </label>
+                <input type="checkbox" id="settingOnDevice" class="switch" checked />
+              </div>
+              <div class="control-row">
+                <label for="settingAutoSuggest" class="control-label">
+                  <span>Auto-Suggest Family Alert</span>
+                  <small>Highlights family ping button when risk reaches 55+</small>
+                </label>
+                <input type="checkbox" id="settingAutoSuggest" class="switch" checked />
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <h3 class="section-mini-title">Optional Cloud LLM Verifier</h3>
+            <p class="small muted" id="llmConfigNote">
+              Checking optional LLM status…
+            </p>
+
+            <div class="divider"></div>
+            <h3 class="section-mini-title">Real-World Android &amp; Play Store Compliance</h3>
+            <div id="androidNotesBox" class="compliance-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: LEGAL SHIELD & RESEARCH ==================== -->
+      <section id="tab-guide" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-intro">
+          <div>
+            <h2>Legal Shield &amp; Evidence-Backed Research</h2>
+            <p class="muted">
+              Grounded in official MHA / I4C, RBI, DoT Sanchar Saathi, Supreme Court e-Zero FIR context, BNSS Section 35, and global FBI IC3 / FTC advisories.
+            </p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Reported Digital Arrest Losses (India, ₹ Crore)</h2>
+              <span class="badge badge-indigo">MHA / I4C</span>
+            </div>
+            <p class="small muted">Illustrative year-by-year trajectory compiled from MHA / I4C disclosures and court/parliament updates (2022–Aug 2026).</p>
+            <div id="statsChartWrap" class="chart-wrap"></div>
+            <div id="statsTableWrap" class="mini-table-wrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Official Reporting Channels</h2>
+              <span class="badge badge-emerald">Verified</span>
+            </div>
+            <div id="resourcesList" class="resources-list"></div>
+          </div>
+        </div>
+
+        <div class="panel mt-16">
+          <div class="panel-head">
+            <h2>Myth vs. Legal Reality Deck</h2>
+            <span class="badge badge-amber">Share with family</span>
+          </div>
+          <div id="legalFactsGrid" class="facts-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Global Toast -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

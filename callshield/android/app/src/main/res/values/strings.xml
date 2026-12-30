@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CallShield</string>
+    <string name="overlay_disclosure_title">Display CallShield Over Active Calls</string>
+    <string name="overlay_disclosure_body">CallShield requests permission to show a small, draggable floating shield button while you are on a phone call. Tap it anytime to report suspicious digital arrest threats, read calm safety guidance, and silently alert a trusted family member WITHOUT ending the call.\n\nPrivacy promise: CallShield does NOT record phone call audio and never covers emergency or hang-up buttons.</string>
+    <string name="fgs_channel_name">CallShield Safety Assistant</string>
+    <string name="fgs_notification_title">CallShield floating shield active</string>
+    <string name="fgs_notification_text">Tap the shield anytime during a call. Zero call audio is recorded.</string>
+    <string name="helpline_1930">1930</string>
+</resources>
